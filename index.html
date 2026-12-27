@@ -197,4 +197,27 @@ document.querySelectorAll('svg').forEach(function (svg, i) {
    allBox.onchange = function () { parts.forEach(function (p) { p.set(allBox.checked); }); };
    });
 })();
+</script><script>
+(function () {
+   var count = {};
+   document.querySelectorAll('.vs').forEach(function (vs) {
+      var tab = vs.querySelector('.tab, .crumb'), m = tab && /[\w\-]+\.(cpp|h|py|txt)/.exec(tab.textContent);
+      var id = (vs.closest('section') || {}).id || 'code';
+      count[id] = (count[id] || 0) + 1;
+      var name = m ? m[0] : id + '_code' + count[id] + (id === 's12' ? '.py' : '.cpp');
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'dl code-dl'; btn.textContent = '⬇ ' + name;
+      vs.before(btn);
+      btn.onclick = function () {
+         var text = [].map.call(vs.querySelectorAll('.src'), function (l) {
+            var t = l.textContent, n = parseInt(l.style.getPropertyValue('--i'), 10) || 0;
+            return t && !/^\s/.test(t) ? '    '.repeat(n) + t : t;
+         }).join('\n') + '\n';
+         var a = document.createElement('a');
+         a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+         a.download = name;
+         document.body.appendChild(a); a.click(); a.remove();
+      };
+   });
+})();
 </script></body></html>
